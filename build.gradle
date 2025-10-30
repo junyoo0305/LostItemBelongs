@@ -1,0 +1,68 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.5.7'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.du'
+version = '0.0.1-SNAPSHOT'
+description = 'LostBelongs'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // Spring Boot Starter for JPA (Java Persistence API)
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    // Spring Boot Starter for Thymeleaf (템플릿 엔진)
+    implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
+    // Spring Boot Starter for Validation (입력값 검증)
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    // Spring Boot Starter for Web (웹 애플리케이션 구성)
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+
+    // 이미지 업로드와 파일 처리 관련 의존성 (멀티파트 파일 업로드)
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+
+    // Spring Security for Authentication (보안을 위한 의존성)
+//    implementation 'org.springframework.boot:spring-boot-starter-security'
+//    // Thymeleaf + Spring Security Integration
+//    implementation 'org.thymeleaf.extras:thymeleaf-extras-springsecurity6'
+
+    // H2 Database (임베디드 DB, 테스트 및 프로토타입용)
+    runtimeOnly 'com.h2database:h2'
+
+    // MySQL Database (프로덕션에서 MySQL을 사용할 경우)
+    implementation 'com.mysql:mysql-connector-j'
+
+    // BCrypt for password encoding
+    implementation 'org.mindrot:jbcrypt:0.4'
+
+    // Lombok for boilerplate code reduction (getter/setter 자동 생성 등)
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+
+    // 개발 중에 자동으로 서버를 재시작하도록 해주는 기능
+    developmentOnly 'org.springframework.boot:spring-boot-devtools'
+
+    // 테스트 관련 의존성
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+
+    // MyBatis 의존성 (MyBatis를 사용할 경우)
+    implementation 'org.mybatis.spring.boot:mybatis-spring-boot-starter:3.0.5'
+    testImplementation 'org.mybatis.spring.boot:mybatis-spring-boot-starter-test:3.0.5'
+
+    // JUnit5 (테스트 플랫폼)
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
