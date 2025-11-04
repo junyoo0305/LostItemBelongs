@@ -5,6 +5,7 @@ import com.du.lostbelongs.entity.Image;
 import com.du.lostbelongs.repository.ImageRepository;
 import com.du.lostbelongs.repository.LostItemRepository;
 import com.du.lostbelongs.service.ImageService;
+import com.du.lostbelongs.service.LostItemService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
@@ -25,6 +26,7 @@ public class LostItemController {
 
     private final LostItemRepository lostItemRepository;
     private final ImageRepository imageRepository;
+    private final LostItemService lostItemService;
 
     @Value("${upload.path}")
     private String uploadPath;  // application.properties에서 upload.path를 읽어옵니다.
@@ -102,21 +104,11 @@ public class LostItemController {
         return "redirect:/lostitems/completed";
     }
 
-//    @GetMapping("/stats")
-//    public String showStats(Model model) {
-//        long totalCount = lostItemRepository.count();
-//        long completedCount = lostItemRepository.countByStatus("완료");
-//        long processingCount = totalCount - completedCount;
-//
-//        model.addAttribute("totalCount", totalCount);
-//        model.addAttribute("completedCount", completedCount);
-//        model.addAttribute("processingCount", processingCount);
-//
-//        // 월별 데이터
-//        model.addAttribute("monthLabels", List.of("1월","2월","3월","4월","5월"));
-//        model.addAttribute("monthlyLostCounts", List.of(5,10,7,14,9));
-//        model.addAttribute("monthlyCompletedCounts", List.of(2,6,3,8,5));
-//
-//        return "lostitem_stats";
-//    }
+    @GetMapping("/stats")
+    public String showStats(Model model) {
+        model.addAttribute("monthlyStats", lostItemService.getMonthlyStats());
+        model.addAttribute("totalCount", lostItemService.getTotalCount());
+        model.addAttribute("completedCount", lostItemService.getCompletedCount());
+        return "lostitem_stats";
+    }
 }

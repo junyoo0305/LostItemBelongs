@@ -11,8 +11,4 @@ import java.util.List;
 public interface LostItemRepository extends JpaRepository<LostItem, Long> {
     List<LostItem> findByCompleted(boolean completed);
 
-    long countByCompletedTrue();
-
-    long countByCompletedFalse();
-
 }
