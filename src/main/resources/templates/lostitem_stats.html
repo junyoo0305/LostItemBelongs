@@ -34,7 +34,7 @@
         }
 
         .stats-container {
-            max-width: 900px;
+            max-width: 1000px;
             margin: 80px auto;
             background: white;
             border-radius: 15px;
@@ -42,10 +42,15 @@
             box-shadow: 0 6px 15px rgba(0,0,0,0.1);
         }
 
-        .stats-summary {
-            display: flex;
-            justify-content: space-around;
-            margin-bottom: 40px;
+        .chart-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 40px;
+        }
+
+        canvas {
+            width: 100% !important;
+            height: 400px !important;
         }
 
         .stat-box {
@@ -53,25 +58,25 @@
             padding: 20px 40px;
             border-radius: 12px;
             text-align: center;
-            width: 40%;
+            margin-bottom: 20px;
         }
 
         .stat-title {
             font-weight: bold;
             color: #4CAF50;
-            font-size: 1.2em;
+            font-size: 1.1em;
         }
 
         .stat-value {
-            font-size: 2em;
+            font-size: 1.8em;
             font-weight: bold;
             color: #333;
             margin-top: 10px;
         }
 
-        canvas {
-            width: 100% !important;
-            height: 400px !important;
+        h3 {
+            text-align: center;
+            margin-bottom: 30px;
         }
     </style>
 </head>
@@ -90,27 +95,38 @@
 </nav>
 
 <div class="stats-container">
-    <h3 class="text-center mb-4">📊 분실물 통계</h3>
+    <h3>📊 분실물 통계</h3>
 
-    <div class="stats-summary">
-        <div class="stat-box">
+    <div class="row mb-4 text-center">
+        <div class="col stat-box">
             <div class="stat-title">총 등록된 분실물</div>
             <div class="stat-value" th:text="${totalCount}">0</div>
         </div>
-        <div class="stat-box">
+        <div class="col stat-box">
             <div class="stat-title">완료된 분실물</div>
             <div class="stat-value" th:text="${completedCount}">0</div>
         </div>
     </div>
 
-    <canvas id="monthlyChart"></canvas>
+    <div class="chart-grid">
+        <div>
+            <canvas id="monthlyChart"></canvas>
+        </div>
+        <div>
+            <canvas id="completionChart"></canvas>
+        </div>
+    </div>
 </div>
 
 <script th:inline="javascript">
     const monthlyStats = [[${monthlyStats}]];
     const labels = Object.keys(monthlyStats);
     const data = Object.values(monthlyStats);
+    const total = [[${totalCount}]];
+    const completed = [[${completedCount}]];
+    const remaining = total - completed;
 
+    // 막대 그래프 (월별 등록 건수)
     new Chart(document.getElementById('monthlyChart'), {
         type: 'bar',
         data: {
@@ -123,8 +139,30 @@
         },
         options: {
             responsive: true,
+            plugins: {
+                legend: { display: false },
+                title: { display: true, text: '월별 등록 현황', font: { size: 16 } }
+            },
             scales: {
                 y: { beginAtZero: true }
+            }
+        }
+    });
+
+    // 원형 그래프 (완료 비율)
+    new Chart(document.getElementById('completionChart'), {
+        type: 'doughnut',
+        data: {
+            labels: ['완료된 분실물', '미완료'],
+            datasets: [{
+                data: [completed, remaining],
+                backgroundColor: ['#4CAF50', '#ccc']
+            }]
+        },
+        options: {
+            plugins: {
+                title: { display: true, text: '완료 현황 비율', font: { size: 16 } },
+                legend: { position: 'bottom' }
             }
         }
     });

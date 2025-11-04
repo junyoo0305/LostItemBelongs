@@ -18,20 +18,21 @@ public class LostItemService {
     public Map<String, Long> getMonthlyStats() {
         List<LostItem> allItems = lostItemRepository.findAll();
 
-        // 월별 등록 건수
-        Map<String, Long> monthlyCount = allItems.stream()
+        // 월별 데이터 집계
+        Map<Integer, Long> monthlyCount = allItems.stream()
                 .filter(item -> item.getLostDate() != null)
                 .collect(Collectors.groupingBy(
-                        item -> item.getLostDate().getMonth().toString(), Collectors.counting()
+                        item -> item.getLostDate().getMonthValue(), // 1~12 숫자 월
+                        Collectors.counting()
                 ));
 
-        // 월 순서 정렬 (JAN, FEB → ...)
-        return Arrays.stream(Month.values())
-                .map(Month::toString)
-                .filter(monthlyCount::containsKey)
-                .collect(Collectors.toMap(
-                        m -> m, monthlyCount::get, (a, b) -> a, LinkedHashMap::new
-                ));
+        // 한글 월 이름으로 변환
+        String[] monthNames = {"1월", "2월", "3월", "4월", "5월", "6월", "7월", "8월", "9월", "10월", "11월", "12월"};
+        Map<String, Long> result = new LinkedHashMap<>();
+        for (int i = 1; i <= 12; i++) {
+            result.put(monthNames[i - 1], monthlyCount.getOrDefault(i, 0L));
+        }
+        return result;
     }
 
     public long getTotalCount() {
